@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unique Tracker System</title>
+ <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #f20b0b;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: rgb(253, 182, 182);
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      cursor: pointer;
+      background: #0078d7;
+      color: white;
+      border: none;
+    }
+    button:hover {
+      background: #096a25;
+    }
+    pre {
+      background: #f0f0f0;
+      padding: 10px;
+      border-radius: 5px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Unique Data Tracker System</h1>
+
+  <div class="container">
+    <h3>Add User</h3>
+    <input id="email" type="email" placeholder="Enter Email" />
+    <input id="name" type="text" placeholder="Enter Name" />
+    <button onclick="addUser()">Add User</button>
+
+    <h3>Update User Data</h3>
+    <input id="updateEmail" type="email" placeholder="User Email" />
+    <input id="score" type="number" placeholder="Enter Score" />
+    <button onclick="updateUser()">Update Data</button>
+
+    <h3>Search / Remove User</h3>
+    <input id="searchEmail" type="email" placeholder="Enter Email" />
+    <button onclick="searchUser()">Search</button>
+    <button onclick="removeUser()">Remove</button>
+
+    <h3>All Users</h3>
+    <button onclick="displayAllUsers()">Show All</button>
+
+    <pre id="output">output shows here....</pre>
+  </div>
+
+  <script>
+    const users = new Set();
+    const userData = new Map();
+    function* idGenerator() {
+      let id = 1;
+      while (true) {
+        yield `U${id.toString().padStart(3, "0")}`;
+        id++;
+      }
+    }
+    const generateID = idGenerator();
+    function log(message) {
+      document.getElementById("output").textContent += message + "\n";
+    }
+    function addUser() {
+      const email = document.getElementById("email").value.trim();
+      const name = document.getElementById("name").value.trim();
+      if (!email || !name) {
+        log(" Please enter both email and name.");
+        return;
+      }
+      if (users.has(email)) {
+        log(` User "${email}" already exists.`);
+        return;
+      }
+      const id = generateID.next().value;
+      users.add(email);
+      userData.set(email, { id, name });
+      log(` Added ${name} (${email}) with ID: ${id}`);
+      document.getElementById("email").value = "";
+      document.getElementById("name").value = "";
+    }
+    function updateUser() {
+      const email = document.getElementById("updateEmail").value.trim();
+      const score = document.getElementById("score").value.trim();
+      if (!email || !score) {
+        log(" Please enter email and score.");
+        return;
+      }
+      if (!users.has(email)) {
+        log(` No user found with email: ${email}`);
+        return;
+      }
+      userData.set(email, { ...userData.get(email), score: Number(score) });
+      log(` Updated data for ${email}`);
+      document.getElementById("updateEmail").value = "";
+      document.getElementById("score").value = "";
+    }
+    function searchUser() {
+      const email = document.getElementById("searchEmail").value.trim();
+      if (!email) {
+        log(" Please enter an email to search.");
+        return;
+      }
+      if (userData.has(email)) {
+        const data = userData.get(email);
+        log(` Found user: ${JSON.stringify(data)}`);
+      } else {
+        log(`No user found with email: ${email}`);
+      }
+    }
+    function removeUser() {
+      const email = document.getElementById("searchEmail").value.trim();
+      if (!email) {
+        log(" Please enter an email to remove.");
+        return;
+      }
+      if (users.delete(email)) {
+        userData.delete(email);
+        log(`Removed user with email: ${email}`);
+      } else {
+        log(`No user found with email: ${email}`);
+      }
+      document.getElementById("searchEmail").value = "";
+    }
+    function displayAllUsers() {
+      log("\n All Users:");
+      if (userData.size === 0) {
+        log("(No users found)");
+        return;
+      }
+      userData.forEach((data, email) => {
+        log(`${data.id}: ${data.name} (${email}) → ${JSON.stringify(data)}`);
+      });
+    }
+  </script>
+</body>
+</html>
